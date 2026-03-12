@@ -1,0 +1,247 @@
+/* Card Component Styles - Modular Design System */
+
+/* Base Card Styles */
+.card-base {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  box-shadow: 
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-base.dark {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(71, 85, 105, 0.8);
+  box-shadow: 
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Card Hover Effects */
+.card-base:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.1),
+    0 20px 40px rgba(0, 0, 0, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.card-base.dark:hover {
+  border-color: rgba(96, 165, 250, 0.5);
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.5),
+    0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Card Variants */
+.card-elevated {
+  box-shadow: 
+    0 4px 6px rgba(0, 0, 0, 0.07),
+    0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+.card-elevated:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.15),
+    0 30px 60px rgba(0, 0, 0, 0.15);
+}
+
+.card-interactive {
+  cursor: pointer;
+  user-select: none;
+}
+
+.card-interactive:active {
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* Card Sizes */
+.card-sm {
+  padding: 1rem;
+  border-radius: 1rem;
+}
+
+.card-md {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+}
+
+.card-lg {
+  padding: 2rem;
+  border-radius: 1.5rem;
+}
+
+.card-xl {
+  padding: 2.5rem;
+  border-radius: 2rem;
+}
+
+/* Special Card Effects */
+.card-gradient {
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(249, 250, 251, 0.95) 50%,
+    rgba(243, 244, 246, 0.95) 100%);
+}
+
+.card-gradient.dark {
+  background: linear-gradient(135deg, 
+    rgba(30, 41, 59, 0.95) 0%,
+    rgba(51, 65, 85, 0.95) 50%,
+    rgba(71, 85, 105, 0.95) 100%);
+}
+
+.card-glow {
+  position: relative;
+}
+
+.card-glow::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 0.3),
+    rgba(139, 92, 246, 0.3),
+    rgba(236, 72, 153, 0.3));
+  border-radius: inherit;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: subtract;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card-glow:hover::before {
+  opacity: 1;
+}
+
+/* Card Content Layout */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+}
+
+.card-header.dark {
+  border-bottom-color: rgba(71, 85, 105, 0.5);
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(226, 232, 240, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-footer.dark {
+  border-top-color: rgba(71, 85, 105, 0.5);
+}
+
+/* Card Grid Layouts */
+.cards-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.cards-grid-1 {
+  grid-template-columns: 1fr;
+}
+
+.cards-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.cards-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.cards-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Responsive Card Adjustments */
+@media (max-width: 768px) {
+  .card-base {
+    border-radius: 1rem;
+    margin: 0.5rem;
+  }
+  
+  .card-lg, .card-xl {
+    padding: 1.5rem;
+  }
+  
+  .cards-grid {
+    gap: 1rem;
+    padding: 1rem;
+  }
+  
+  .cards-grid-2,
+  .cards-grid-3,
+  .cards-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Animation Classes */
+.card-fade-in {
+  animation: cardFadeIn 0.6s ease-out;
+}
+
+.card-slide-up {
+  animation: cardSlideUp 0.5s ease-out;
+}
+
+.card-scale-in {
+  animation: cardScaleIn 0.4s ease-out;
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

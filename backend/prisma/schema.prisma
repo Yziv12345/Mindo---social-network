@@ -1,0 +1,413 @@
+// MindDo Social Network - MongoDB Prisma Schema
+// Optimized for social media features and scalability
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  name      String?
+  username  String   @unique
+  bio       String?
+  avatar    String?
+  password  String
+  isVerified Boolean @default(false)
+  isActive   Boolean @default(true)
+  location   String?
+  website    String?
+  birthDate  DateTime?
+  joinedAt   DateTime @default(now())
+  lastActive DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Social Media Stats
+  followersCount Int @default(0)
+  followingCount Int @default(0)
+  postsCount     Int @default(0)
+
+  // Privacy Settings
+  isPrivate      Boolean @default(false)
+  allowMessages  Boolean @default(true)
+  showOnline     Boolean @default(true)
+
+  // Social Media & Engagement Relations
+  posts     Post[]
+  likes     Like[]
+  comments  Comment[]
+  followers Follow[] @relation("UserFollowers")
+  following Follow[] @relation("UserFollowing")
+  messages  Message[] @relation("MessageSender")
+  receivedMessages Message[] @relation("MessageReceiver")
+  notifications Notification[]
+  reports   Report[] @relation("ReportedBy")
+  reportedContent Report[] @relation("ReportedUser")
+
+  // E-Commerce & Creator Economy Relations
+  products    Product[] @relation("UserProducts")
+  courses     Course[] @relation("UserCourses")
+  enrollments CourseEnrollment[] @relation("UserEnrollments")
+  subscriptions CreatorSubscription[] @relation("UserSubscriptions")
+  subscribers CreatorSubscription[] @relation("CreatorSubscribers")
+  purchases   Transaction[] @relation("UserPurchases")
+
+  @@map("users")
+}
+
+model Post {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  images    String[] // Support multiple images
+  video     String?
+  type      PostType @default(TEXT)
+  visibility PostVisibility @default(PUBLIC)
+  isEdited  Boolean  @default(false)
+  isPinned  Boolean  @default(false)
+  
+  // Engagement metrics
+  likesCount    Int @default(0)
+  commentsCount Int @default(0)
+  sharesCount   Int @default(0)
+  viewsCount    Int @default(0)
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  publishedAt DateTime @default(now())
+
+  // Relations
+  authorId  String @db.ObjectId
+  author    User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes     Like[]
+  comments  Comment[]
+  reports   Report[] @relation("ReportedPost")
+  hashtags  PostHashtag[]
+
+  @@map("posts")
+}
+
+enum PostType {
+  TEXT
+  IMAGE
+  VIDEO
+  POLL
+  LINK
+}
+
+enum PostVisibility {
+  PUBLIC
+  FOLLOWERS
+  PRIVATE
+  SUBSCRIBERS_ONLY
+}
+
+model Like {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+
+  // Relations
+  userId String @db.ObjectId
+  postId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@map("likes")
+}
+
+model Comment {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  isEdited  Boolean  @default(false)
+  likesCount Int     @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  userId   String @db.ObjectId
+  postId   String @db.ObjectId
+  parentId String? @db.ObjectId // For nested comments
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parent   Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies  Comment[] @relation("CommentReplies")
+  reports  Report[] @relation("ReportedComment")
+
+  @@map("comments")
+}
+
+model Follow {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt   DateTime @default(now())
+
+  // Relations
+  followerId  String @db.ObjectId
+  followingId String @db.ObjectId
+  follower    User   @relation("UserFollowers", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User   @relation("UserFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@map("follows")
+}
+
+// New Models for Enhanced Social Features
+
+model Message {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  type      MessageType @default(TEXT)
+  isRead    Boolean     @default(false)
+  createdAt DateTime    @default(now())
+
+  // Relations
+  senderId   String @db.ObjectId
+  receiverId String @db.ObjectId
+  sender     User   @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User   @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  FILE
+}
+
+model Notification {
+  id        String           @id @default(auto()) @map("_id") @db.ObjectId
+  type      NotificationType
+  title     String
+  content   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  // Relations
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Optional references to related entities
+  postId    String? @db.ObjectId
+  commentId String? @db.ObjectId
+  fromUserId String? @db.ObjectId
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  LIKE
+  COMMENT
+  FOLLOW
+  MENTION
+  MESSAGE
+  SYSTEM
+}
+
+model Hashtag {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  count     Int      @default(0)
+  trending  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  posts PostHashtag[]
+
+  @@map("hashtags")
+}
+
+model PostHashtag {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  
+  // Relations
+  postId    String  @db.ObjectId
+  hashtagId String  @db.ObjectId
+  post      Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag   Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, hashtagId])
+  @@map("post_hashtags")
+}
+
+model Report {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  reason    ReportReason
+  description String?
+  status    ReportStatus @default(PENDING)
+  createdAt DateTime   @default(now())
+  resolvedAt DateTime?
+
+  // Relations
+  reportedById String  @db.ObjectId
+  reportedBy   User    @relation("ReportedBy", fields: [reportedById], references: [id], onDelete: Cascade)
+
+  // What is being reported (one of these will be set)
+  reportedUserId String? @db.ObjectId
+  reportedPostId String? @db.ObjectId
+  reportedCommentId String? @db.ObjectId
+  
+  reportedUser    User?    @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  reportedPost    Post?    @relation("ReportedPost", fields: [reportedPostId], references: [id], onDelete: Cascade)
+  reportedComment Comment? @relation("ReportedComment", fields: [reportedCommentId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  HATE_SPEECH
+  VIOLENCE
+  NUDITY
+  MISINFORMATION
+  COPYRIGHT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+// ----------------------------------------------------------------------------
+// E-Commerce & Creator Economy Models
+// ----------------------------------------------------------------------------
+
+model Product {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  price       Float
+  currency    String   @default("USD")
+  images      String[]
+  category    String?
+  stock       Int      @default(-1) // -1 for infinite (digital products)
+  isDigital   Boolean  @default(false)
+  fileUrl     String?  // For digital downloads
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sellerId    String   @db.ObjectId
+  seller      User     @relation("UserProducts", fields: [sellerId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("products")
+}
+
+model Course {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  thumbnail   String?
+  price       Float
+  currency    String   @default("USD")
+  level       String?  // BEGINNER, INTERMEDIATE, ADVANCED
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  instructorId String  @db.ObjectId
+  instructor   User    @relation("UserCourses", fields: [instructorId], references: [id], onDelete: Cascade)
+  modules      CourseModule[]
+  enrollments  CourseEnrollment[]
+  transactions Transaction[]
+
+  @@map("courses")
+}
+
+model CourseModule {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  videoUrl    String?
+  order       Int      @default(0)
+  isFree      Boolean  @default(false) // Preview module
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courseId    String   @db.ObjectId
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("course_modules")
+}
+
+model CourseEnrollment {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  progress    Int      @default(0)
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  userId      String   @db.ObjectId
+  courseId    String   @db.ObjectId
+  user        User     @relation("UserEnrollments", fields: [userId], references: [id], onDelete: Cascade)
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("course_enrollments")
+}
+
+model CreatorSubscription {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  tier        String   @default("STANDARD")
+  price       Float
+  currency    String   @default("USD")
+  isActive    Boolean  @default(true)
+  startDate   DateTime @default(now())
+  endDate     DateTime?
+
+  subscriberId String  @db.ObjectId
+  creatorId    String  @db.ObjectId
+  subscriber   User    @relation("UserSubscriptions", fields: [subscriberId], references: [id], onDelete: Cascade)
+  creator      User    @relation("CreatorSubscribers", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriberId, creatorId])
+  @@map("creator_subscriptions")
+}
+
+model Transaction {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount      Float
+  currency    String   @default("USD")
+  status      TransactionStatus @default(PENDING)
+  type        TransactionType
+  stripeId    String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  buyerId     String   @db.ObjectId
+  buyer       User     @relation("UserPurchases", fields: [buyerId], references: [id], onDelete: Cascade)
+  
+  // Optional relations depending on what was bought
+  productId   String?  @db.ObjectId
+  courseId    String?  @db.ObjectId
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@map("transactions")
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum TransactionType {
+  PRODUCT
+  COURSE
+  SUBSCRIPTION
+  DONATION
+}

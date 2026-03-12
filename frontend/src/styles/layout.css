@@ -1,0 +1,334 @@
+/* Layout Design Patterns - CSS Grid & Flexbox System */
+
+/* Main Application Grid Layout */
+.app-container {
+  display: grid;
+  grid-template-areas: 
+    "header header header"
+    "sidebar main rightbar";
+  grid-template-columns: minmax(280px, 320px) 1fr minmax(300px, 350px);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  gap: 0;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.app-container.dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+/* Header Area */
+.app-header {
+  grid-area: header;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.app-header.dark {
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom-color: rgba(71, 85, 105, 0.8);
+}
+
+/* Sidebar Layout */
+.app-sidebar {
+  grid-area: sidebar;
+  background: rgba(255, 255, 255, 0.98);
+  border-right: 1px solid rgba(226, 232, 240, 0.8);
+  backdrop-filter: blur(10px);
+  overflow-y: auto;
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+}
+
+.app-sidebar.dark {
+  background: rgba(30, 41, 59, 0.98);
+  border-right-color: rgba(71, 85, 105, 0.8);
+}
+
+/* Main Content Area */
+.app-main {
+  grid-area: main;
+  background: rgba(248, 250, 252, 0.5);
+  min-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.app-main.dark {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+/* Right Sidebar */
+.app-rightbar {
+  grid-area: rightbar;
+  background: rgba(255, 255, 255, 0.98);
+  border-left: 1px solid rgba(226, 232, 240, 0.8);
+  backdrop-filter: blur(10px);
+  overflow-y: auto;
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+}
+
+.app-rightbar.dark {
+  background: rgba(30, 41, 59, 0.98);
+  border-left-color: rgba(71, 85, 105, 0.8);
+}
+
+/* Responsive Grid Patterns */
+@media (max-width: 1280px) {
+  .app-container {
+    grid-template-areas: 
+      "header header"
+      "sidebar main";
+    grid-template-columns: minmax(280px, 320px) 1fr;
+  }
+  
+  .app-rightbar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-areas: 
+      "header"
+      "main";
+    grid-template-columns: 1fr;
+  }
+  
+  .app-sidebar {
+    display: none;
+  }
+  
+  .app-main {
+    padding: 0;
+  }
+}
+
+/* Content Distribution Patterns */
+.content-grid {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.content-grid-1 {
+  grid-template-columns: 1fr;
+}
+
+.content-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.content-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.content-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Flexible Container Patterns */
+.flex-container {
+  display: flex;
+  gap: 1rem;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-row {
+  flex-direction: row;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-center {
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-start {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.flex-end {
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* Spacing System */
+.space-xs { gap: 0.5rem; }
+.space-sm { gap: 0.75rem; }
+.space-md { gap: 1rem; }
+.space-lg { gap: 1.5rem; }
+.space-xl { gap: 2rem; }
+.space-2xl { gap: 3rem; }
+
+/* Padding System */
+.p-xs { padding: 0.5rem; }
+.p-sm { padding: 0.75rem; }
+.p-md { padding: 1rem; }
+.p-lg { padding: 1.5rem; }
+.p-xl { padding: 2rem; }
+.p-2xl { padding: 3rem; }
+
+/* Margin System */
+.m-xs { margin: 0.5rem; }
+.m-sm { margin: 0.75rem; }
+.m-md { margin: 1rem; }
+.m-lg { margin: 1.5rem; }
+.m-xl { margin: 2rem; }
+.m-2xl { margin: 3rem; }
+
+/* Auto margins for centering */
+.mx-auto { margin-left: auto; margin-right: auto; }
+.my-auto { margin-top: auto; margin-bottom: auto; }
+
+/* Content Width Constraints */
+.content-narrow { max-width: 600px; margin: 0 auto; }
+.content-medium { max-width: 800px; margin: 0 auto; }
+.content-wide { max-width: 1200px; margin: 0 auto; }
+.content-full { width: 100%; }
+
+/* Additional Utility Classes */
+.card { @apply card-base; }
+.btn { @apply btn-base btn-md; }
+
+/* Gradient Text */
+.gradient-text {
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 1) 0%,
+    rgba(139, 92, 246, 1) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-text.dark {
+  background: linear-gradient(135deg, 
+    rgba(96, 165, 250, 1) 0%,
+    rgba(167, 139, 250, 1) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass Effect */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.glass-effect.dark {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(71, 85, 105, 0.3);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Input Field Styles */
+.input-field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid rgba(226, 232, 240, 1);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 1);
+  font-size: 0.875rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+.input-field:focus {
+  border-color: rgba(59, 130, 246, 1);
+  ring: 4px;
+  ring-color: rgba(59, 130, 246, 0.1);
+  background: rgba(255, 255, 255, 1);
+}
+
+.input-field.dark {
+  background: rgba(31, 41, 55, 1);
+  border-color: rgba(75, 85, 99, 1);
+  color: rgba(209, 213, 219, 1);
+}
+
+.input-field.dark:focus {
+  border-color: rgba(96, 165, 250, 1);
+  ring-color: rgba(96, 165, 250, 0.15);
+  background: rgba(55, 65, 81, 1);
+}
+
+/* Animation Utilities */
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.4s ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.hover-glow:hover {
+  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15);
+}
+
+/* Animation Keyframes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
